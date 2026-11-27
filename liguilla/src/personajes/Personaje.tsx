@@ -5,7 +5,9 @@ export type Especie =
   | "diablo"
   | "zorro"
   | "rayado"
+  | "rayadito"
   | "aguila"
+  | "aguilita"
   | "tuza"
   | "chiva"
   | "leon"
@@ -44,6 +46,8 @@ const PALETAS: Record<Especie, Paleta> = {
   maquina: { piel: "#a9b4c2", sombra: "#7d8898", camiseta: ["#1a49b8"], short: "#ffffff" },
   milito: { piel: "#efc29c", sombra: "#d39c74", camiseta: ["#1c1c22"], short: "#1c1c22" },
   mora: { piel: "#c98f68", sombra: "#a8714c", camiseta: ["#123e8f"], short: "#123e8f" },
+  rayadito: { piel: "#e9b48c", sombra: "#c98f68", camiseta: ["#0d2a6b", "#ffffff"], rayas: "v", short: "#0d2a6b" },
+  aguilita: { piel: "#8a5a2b", sombra: "#6b4220", camiseta: ["#ffd21f"], short: "#14215c" },
   chivita: { piel: "#f3eee6", sombra: "#d4cabb", camiseta: ["#d0102b", "#ffffff"], rayas: "v", short: "#102a6b" },
 };
 
@@ -262,6 +266,20 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
             );
           if (especie === "rayado")
             return <path d="M88 200 Q90 100 200 95 Q320 100 312 200 Q280 140 200 150 Q130 140 88 200 Z" fill="#2b1b12" {...T} />;
+          if (especie === "rayadito")
+            return (
+              <g>
+                <path d="M80 190 Q85 95 200 92 Q318 95 322 190 Z" fill="#0d2a6b" {...T} />
+                <path d="M300 182 Q370 178 372 200 Q330 206 296 200 Z" fill="#0d2a6b" {...T} strokeWidth={6} />
+                <circle cx={200} cy={92} r={12} fill="#fff" {...T} strokeWidth={5} />
+              </g>
+            );
+          if (especie === "aguilita")
+            return (
+              <g>
+                <path d="M150 130 L170 70 L190 120 L210 55 L230 120 L250 75 L262 132 Z" fill="#f4ecd8" {...T} strokeWidth={6} />
+              </g>
+            );
           if (especie === "aguila")
             return (
               <g>
@@ -270,13 +288,13 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
             );
           return null;
         })();
-        const cara = especie === "aguila" ? "#f4ecd8" : p.piel;
+        const cara = especie === "aguila" || especie === "aguilita" ? "#f4ecd8" : p.piel;
         return (
           <g>
             {orejas}
             {cuernos}
             <path d="M200 105 C315 105 340 190 335 255 C330 340 280 392 200 392 C120 392 70 340 65 255 C60 190 85 105 200 105 Z" fill={cara} {...T} />
-            <path d="M80 300 C110 370 160 392 200 392 C240 392 290 370 320 300 C290 350 250 372 200 372 C150 372 110 350 80 300 Z" fill={especie === "aguila" ? "#ddd0b0" : p.sombra} />
+            <path d="M80 300 C110 370 160 392 200 392 C240 392 290 370 320 300 C290 350 250 372 200 372 C150 372 110 350 80 300 Z" fill={especie === "aguila" || especie === "aguilita" ? "#ddd0b0" : p.sombra} />
             {(especie === "zorro" || especie === "tuza") && (
               <ellipse cx={200} cy={318} rx={74} ry={54} fill="#fbf1e2" {...T} strokeWidth={6} />
             )}
@@ -342,7 +360,7 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
         <g transform={`rotate(${ladeo} 200 380)`}>
           {cabeza}
           <Ojos parpadeo={parpadeo} gesto={gesto} robot={robot} t={t} mira={mira} />
-          <Boca boca={boca} gesto={gesto} pico={especie === "aguila"} dientes={especie === "tuza"} robot={robot} />
+          <Boca boca={boca} gesto={gesto} pico={especie === "aguila" || especie === "aguilita"} dientes={especie === "tuza"} robot={robot} />
           {lagrimas && (
             <g>
               {[0, 1].map((i) => {

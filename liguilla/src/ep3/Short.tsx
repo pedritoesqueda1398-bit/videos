@@ -1,0 +1,339 @@
+import React from "react";
+import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { Audio } from "@remotion/media";
+import { Personaje } from "../personajes/Personaje";
+import {
+  bocaDe, COLOR, DURACION, ESPECIE, finDe, gestoDe, inicioDe, INTRO, lineaEn, LINEAS, NOMBRE, OUTRO, parpadea, planoEn, Set, ultimaLinea,
+} from "./datos";
+
+const FUENTE = "Inter Display, Inter, sans-serif";
+const TINTA = "#1d1420";
+const PISO = 1450;
+
+// posiciones en el set (coordenadas del mundo 1080x1920)
+const POS: Record<string, { set: Set; left: number; ancho: number }> = {
+  RAYADO: { set: "bus", left: 40, ancho: 450 },
+  RAYADITO: { set: "bus", left: 610, ancho: 330 },
+  ÁGUILA: { set: "america", left: 30, ancho: 450 },
+  AGUILITA: { set: "america", left: 650, ancho: 330 },
+};
+const cara = (q: string) => {
+  const p = POS[q];
+  const top = PISO - 1.72 * p.ancho;
+  return { x: p.left + p.ancho / 2, y: top + 0.66 * p.ancho, top };
+};
+
+const Actor: React.FC<{ q: string }> = ({ q }) => {
+  const f = useCurrentFrame();
+  const p = POS[q];
+  const habla = lineaEn(f)?.personaje === q;
+  const boca = bocaDe(q, f);
+  const gesto = gestoDe(q, f);
+  const l = ultimaLinea(f);
+  const furia = q === "RAYADO" && l && l.n === 20 ? 0.8 : 0;
+  return (
+    <div style={{ position: "absolute", left: p.left, top: cara(q).top, width: p.ancho, height: p.ancho * 1.8, translate: `0px ${habla ? -boca * 16 : 0}px` }}>
+      <Personaje especie={ESPECIE[q]} boca={boca} parpadeo={parpadea(q, f)} gesto={gesto} habla={habla} t={f} furia={furia} />
+    </div>
+  );
+};
+
+// ---------- sets ------------------------------------------------------------
+const Lockers: React.FC<{ a: string; b: string; pared: [string, string] }> = ({ a, b, pared }) => (
+  <>
+    <div style={{ position: "absolute", left: -500, top: -400, width: 2080, height: 1900, background: `linear-gradient(${pared[0]}, ${pared[1]})` }} />
+    {Array.from({ length: 16 }).map((_, i) => (
+      <div key={i} style={{ position: "absolute", left: -480 + i * 130, top: 820, width: 122, height: 540, background: i % 2 ? a : b, border: `7px solid ${TINTA}`, borderRadius: 8 }}>
+        {[30, 52, 74].map((y) => <div key={y} style={{ position: "absolute", left: 22, right: 22, top: y, height: 8, background: TINTA, borderRadius: 4 }} />)}
+        <div style={{ position: "absolute", right: 16, top: 250, width: 14, height: 46, background: TINTA, borderRadius: 6 }} />
+      </div>
+    ))}
+    <div style={{ position: "absolute", left: -500, top: 1330, width: 2080, height: 46, background: "#b07a44", border: `7px solid ${TINTA}` }} />
+    <div style={{ position: "absolute", left: -500, top: PISO - 20, width: 2080, height: 1000, background: "#d3d7e1", borderTop: `8px solid ${TINTA}` }} />
+    {Array.from({ length: 17 }).map((_, i) => (
+      <div key={`b${i}`} style={{ position: "absolute", left: -500 + i * 122, top: PISO - 12, width: 4, height: 990, background: "#b9bfcc" }} />
+    ))}
+  </>
+);
+
+const Pizarron: React.FC<{ left: number; items: { txt: string; ok?: boolean; tache?: boolean }[] }> = ({ left, items }) => (
+  <div style={{ position: "absolute", left, top: 330, width: 560, height: 440, background: "#fbfbf6", border: `10px solid ${TINTA}`, borderRadius: 14, boxShadow: "0 0 0 12px #8a8f9c", fontFamily: "DejaVu Sans, sans-serif", padding: "26px 30px", boxSizing: "border-box" }}>
+    {items.map((it, i) => (
+      <div key={i} style={{ fontSize: 46, fontWeight: 700, color: it.tache ? "#d0102b" : "#1b3fa0", lineHeight: 1.25, textDecoration: it.tache ? "line-through" : "none", whiteSpace: "nowrap" }}>
+        {it.txt} {it.ok === true ? <span style={{ color: "#18a34a" }}>✔</span> : it.ok === false ? <span style={{ color: "#d0102b" }}>✘✘✘</span> : null}
+      </div>
+    ))}
+  </div>
+);
+
+const Ladrillos: React.FC<{ left: number; top: number; filas: number; cols: number }> = ({ left, top, filas, cols }) => (
+  <>
+    {Array.from({ length: filas }).map((_, fila) =>
+      Array.from({ length: cols - (fila % 2) }).map((_, i) => (
+        <div key={`${fila}-${i}`} style={{ position: "absolute", left: left + i * 84 + (fila % 2) * 42, top: top - fila * 44, width: 80, height: 40, background: "#b5462e", border: `4px solid ${TINTA}`, borderRadius: 4 }} />
+      )),
+    )}
+  </>
+);
+
+const SetBus: React.FC = () => {
+  const f = useCurrentFrame();
+  const n = ultimaLinea(f)?.n ?? 0;
+  const llegamos = n >= 19;
+  return (
+    <>
+      <div style={{ position: "absolute", left: -500, top: -400, width: 2080, height: 1900, background: "linear-gradient(#3c4a6e,#24304f)" }} />
+      {/* ventanas */}
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div key={i} style={{ position: "absolute", left: -380 + i * 380, top: 470, width: 330, height: 330, background: llegamos ? "#1b1446" : "#0b1230", border: `9px solid ${TINTA}`, borderRadius: 30, overflow: "hidden" }}>
+          {llegamos ? (
+            <>
+              <div style={{ position: "absolute", left: 40, top: 150, width: 250, height: 200, background: "#d9d9e3", borderRadius: "50% 50% 0 0", border: `6px solid ${TINTA}` }} />
+              <div style={{ position: "absolute", left: 120, top: 60, width: 90, height: 50, background: "#fff7c2", boxShadow: "0 0 60px 25px rgba(255,247,194,0.6)" }} />
+            </>
+          ) : (
+            Array.from({ length: 4 }).map((_, k) => (
+              <div key={k} style={{ position: "absolute", left: 330 - ((f * 22 + k * 110 + i * 37) % 440), top: 220, width: 60, height: 10, background: "#ffd21f", borderRadius: 5 }} />
+            ))
+          )}
+        </div>
+      ))}
+      {/* muro portátil */}
+      <Ladrillos left={560} top={1400} filas={15} cols={6} />
+      <div style={{ position: "absolute", left: 600, top: 680, width: 420, background: "#fff", border: `6px solid ${TINTA}`, fontFamily: FUENTE, fontWeight: 900, fontSize: 36, textAlign: "center", color: TINTA, rotate: "-4deg", padding: "6px 0" }}>
+        MURO PORTÁTIL
+      </div>
+      {/* asientos */}
+      {[-60].map((x) => (
+        <div key={x} style={{ position: "absolute", left: x, top: 1060, width: 230, height: 300, background: "#123e8f", border: `8px solid ${TINTA}`, borderRadius: "40px 40px 10px 10px" }} />
+      ))}
+      <div style={{ position: "absolute", left: -500, top: PISO - 20, width: 2080, height: 1000, background: "#4a4f5e", borderTop: `8px solid ${TINTA}` }} />
+      <Actor q="RAYADO" />
+      <Actor q="RAYADITO" />
+    </>
+  );
+};
+
+const Pasto: React.FC<{ left: number; top: number; ancho: number; t: number }> = ({ left, top, ancho, t }) => (
+  <div style={{ position: "absolute", left, top, width: ancho, height: ancho * 0.45 }}>
+    <svg viewBox="0 0 200 90" width="100%" height="100%" style={{ overflow: "visible" }}>
+      <path d={`M0 90 L0 30 ${Array.from({ length: 20 }).map((_, i) => `L${i * 10 + 5} ${10 + Math.sin(t / 5 + i) * 3} L${i * 10 + 10} 30`).join(" ")} L200 90 Z`} fill="#33b552" stroke={TINTA} strokeWidth={5} strokeLinejoin="round" />
+      <ellipse cx={75} cy={55} rx={9} ry={11} fill="#fff" stroke={TINTA} strokeWidth={4} />
+      <ellipse cx={125} cy={55} rx={9} ry={11} fill="#fff" stroke={TINTA} strokeWidth={4} />
+      <circle cx={75} cy={58} r={4} fill={TINTA} />
+      <circle cx={125} cy={58} r={4} fill={TINTA} />
+      <path d="M62 40 L86 46 M138 40 L114 46" stroke={TINTA} strokeWidth={4} />
+      <path d="M85 80 Q100 68 115 80" fill="none" stroke={TINTA} strokeWidth={5} strokeLinecap="round" />
+      <path d={`M150 ${30 + ((t * 2) % 40)} q-6 10 0 14 q6 -4 0 -14`} fill="#9ad8ff" stroke={TINTA} strokeWidth={2} />
+    </svg>
+  </div>
+);
+
+const SetAmerica: React.FC = () => {
+  const f = useCurrentFrame();
+  const n = ultimaLinea(f)?.n ?? 0;
+  let items: { txt: string; ok?: boolean; tache?: boolean }[] = [{ txt: "EMPATE = PASAMOS" }];
+  if (n >= 9) items.push({ txt: "ESTADIO AZTECA", tache: n >= 11 });
+  if (n >= 11) items.push({ txt: "ESTADIO BANORTE", ok: true });
+  if (n >= 15) items = [{ txt: "IDA: 11 vs 10" }, { txt: "GOLES: 0", tache: true }];
+  if (n >= 16) items.push({ txt: "PLAN: TIRAR A GOL" });
+  return (
+    <>
+      <Lockers a="#ffd21f" b="#14215c" pared={["#1b2a6e", "#0b1438"]} />
+      <Pizarron left={490} items={items} />
+      {(n === 13 || n === 14) && (
+        <div style={{ position: "absolute", left: 40, top: 560, width: 380, background: "#fff", border: `7px solid ${TINTA}`, borderRadius: 10, fontFamily: FUENTE, fontWeight: 900, color: TINTA, textAlign: "center", rotate: "-3deg" }}>
+          <div style={{ background: "#e3122b", color: "#fff", fontSize: 30, padding: "4px 0" }}>ESTADIO · AGENDA</div>
+          <div style={{ fontSize: 34, padding: "6px 0" }}>SÁB: AMÉRICA</div>
+          <div style={{ fontSize: 34, padding: "0 0 8px" }}>DOM: CRUZ AZUL</div>
+        </div>
+      )}
+      <Actor q="ÁGUILA" />
+      <Actor q="AGUILITA" />
+      {n >= 14 && <Pasto left={420} top={1240} ancho={240} t={f} />}
+    </>
+  );
+};
+
+const SetBanorte: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <>
+      <div style={{ position: "absolute", left: -500, top: -400, width: 2080, height: 1900, background: "linear-gradient(#0b1230,#2b2a5c)" }} />
+      {Array.from({ length: 40 }).map((_, i) => (
+        <div key={i} style={{ position: "absolute", left: (i * 211) % 1080, top: (i * 97) % 600, width: 6, height: 6, borderRadius: 3, background: "#fff", opacity: 0.4 + 0.4 * Math.sin(f / 8 + i) }} />
+      ))}
+      <div style={{ position: "absolute", left: 140, top: 640, width: 800, height: 230, background: "#111", border: `10px solid ${TINTA}`, borderRadius: 30, boxShadow: "0 0 0 10px #ffd21f", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "DejaVu Sans Mono, monospace", fontWeight: 700, fontSize: 190, color: "#ffd21f", textShadow: "0 0 30px #ffd21f" }}>
+        {Math.floor(f / 15) % 2 ? "21:10" : "21 10"}
+      </div>
+      <div style={{ position: "absolute", left: -300, top: 920, width: 1680, height: 1600, background: "linear-gradient(#e9e9ef,#a7a9b8)", borderRadius: "50% 50% 0 0 / 30% 30% 0 0", border: `10px solid ${TINTA}` }} />
+      {Array.from({ length: 4 }).map((_, fila) =>
+        Array.from({ length: 16 }).map((_, i) => {
+          const salto = Math.max(0, Math.sin((f + i * 7 + fila * 11) / 5)) * 18;
+          return <div key={`${fila}-${i}`} style={{ position: "absolute", left: -40 + i * 74 + (fila % 2) * 37, top: 1120 + fila * 80 - salto, width: 56, height: 56, borderRadius: "50%", background: (i + fila) % 3 === 0 ? "#0d2a6b" : "#ffd21f", border: `5px solid ${TINTA}` }} />;
+        }),
+      )}
+      <div style={{ position: "absolute", left: 120, top: 1010, width: 840, textAlign: "center", fontFamily: FUENTE, fontWeight: 900, fontSize: 64, color: TINTA, background: "#ffd21f", border: `7px solid ${TINTA}`, rotate: "-2deg" }}>
+        ESTADIO BANORTE
+        <div style={{ position: "absolute", right: 30, top: -46, fontSize: 30, background: "#fff", padding: "0 10px", border: `4px solid ${TINTA}`, textDecoration: "line-through", rotate: "6deg" }}>AZTECA</div>
+      </div>
+      <Pasto left={370} top={1250} ancho={340} t={f} />
+      {[0, 1080].map((x) => (
+        <div key={x} style={{ position: "absolute", left: x - 60, top: 800, width: 120, height: 70, background: "#fff7c2", border: `6px solid ${TINTA}`, boxShadow: "0 0 120px 50px rgba(255,247,194,0.5)" }} />
+      ))}
+    </>
+  );
+};
+
+const ETIQUETA: Record<number, string> = {
+  1: "MONTERREY · AUTOBÚS DE RAYADOS",
+  7: "CDMX · VESTIDOR DEL AMÉRICA",
+  18: "SÁBADO · ESTADIO BANORTE",
+  19: "MÁS TARDE...",
+};
+
+const Camara: React.FC = () => {
+  const f = useCurrentFrame();
+  const { plano, n, desde } = planoEn(f);
+  const prog = Math.min(1, (f - desde) / 120);
+  const s = plano.zoom * (1 + 0.035 * prog);
+  const foco = plano.foco === "general" ? { x: 540, y: 1000 } : cara(plano.foco);
+  const fy = plano.foco === "general" ? 1000 : foco.y + 60;
+  const sacude = plano.sacude && f - desde < 24 ? Math.sin(f * 2.9) * 22 * (1 - (f - desde) / 24) : 0;
+  const tx = 540 - foco.x * s + sacude;
+  const ty = 780 - fy * s + sacude * 0.6;
+  const etiqueta = ETIQUETA[n];
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", translate: `${tx}px ${ty}px`, scale: String(s) }}>
+        {plano.set === "bus" && <SetBus />}
+        {plano.set === "america" && <SetAmerica />}
+        {plano.set === "banorte" && <SetBanorte />}
+      </div>
+      {plano.sacude && f - desde < 10 && (
+        <AbsoluteFill style={{ background: "repeating-conic-gradient(from 0deg at 50% 40%, rgba(255,255,255,0.35) 0deg 4deg, transparent 4deg 14deg)" }} />
+      )}
+      {etiqueta && (
+        <div style={{ position: "absolute", top: 330, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+          <div style={{ background: "#ffd21f", color: TINTA, fontFamily: FUENTE, fontWeight: 900, fontSize: 40, padding: "10px 26px", border: `6px solid ${TINTA}`, rotate: "-2deg", opacity: interpolate(f, [desde, desde + 6], [0, 1], { extrapolateRight: "clamp" }) }}>
+            {etiqueta}
+          </div>
+        </div>
+      )}
+    </AbsoluteFill>
+  );
+};
+
+const Cabecera: React.FC = () => (
+  <div style={{ position: "absolute", top: 90, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, fontFamily: FUENTE }}>
+    <div style={{ background: "#e3122b", color: "#fff", fontWeight: 900, fontSize: 34, padding: "6px 22px", border: `5px solid ${TINTA}`, borderRadius: 10, letterSpacing: 2 }}>
+      ⚽ LA LIGUILLA AL MOMENTO · EP. 3
+    </div>
+    <div style={{ display: "flex", border: `6px solid ${TINTA}`, borderRadius: 14, overflow: "hidden", fontWeight: 900, fontSize: 46 }}>
+      <div style={{ background: "#0d2a6b", color: "#fff", padding: "4px 22px" }}>MTY</div>
+      <div style={{ background: "#fff", color: TINTA, padding: "4px 22px" }}>0 - 0</div>
+      <div style={{ background: "#ffd21f", color: TINTA, padding: "4px 22px" }}>AME</div>
+      <div style={{ background: TINTA, color: "#ffd21f", padding: "10px 16px", fontSize: 28 }}>IDA</div>
+    </div>
+  </div>
+);
+
+const Subtitulo: React.FC = () => {
+  const f = useCurrentFrame();
+  const l = lineaEn(f);
+  if (!l) return null;
+  const entra = interpolate(f, [INTRO + l.inicioFrame, INTRO + l.inicioFrame + 5], [0.85, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <div style={{ position: "absolute", left: 50, right: 110, top: 1190, display: "flex", flexDirection: "column", alignItems: "center", fontFamily: FUENTE, scale: String(entra) }}>
+      <div style={{ background: COLOR[l.personaje], color: TINTA, fontWeight: 900, fontSize: 30, padding: "4px 16px", border: `5px solid ${TINTA}`, borderRadius: 10, marginBottom: -6, zIndex: 2, letterSpacing: 1 }}>
+        {NOMBRE[l.personaje].toUpperCase()}
+      </div>
+      <div style={{ background: "#fff", color: TINTA, fontWeight: 900, fontSize: 56, lineHeight: 1.12, textAlign: "center", padding: "18px 26px", border: `7px solid ${TINTA}`, borderRadius: 26, boxShadow: "0 10px 0 rgba(0,0,0,0.35)" }}>
+        {l.texto}
+      </div>
+    </div>
+  );
+};
+
+const Intro: React.FC = () => {
+  const f = useCurrentFrame();
+  const s = interpolate(f, [0, 12], [1.6, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.back(1.8)) });
+  return (
+    <AbsoluteFill style={{ fontFamily: FUENTE, alignItems: "center", justifyContent: "center", background: "linear-gradient(160deg,#ffd21f 0 50%,#0d2a6b 50% 100%)" }}>
+      <div style={{ scale: String(s), textAlign: "center", color: "#fff", fontWeight: 900, lineHeight: 0.92, textShadow: `0 10px 0 ${TINTA}` }}>
+        <div style={{ fontSize: 160 }}>AMÉRICA</div>
+        <div style={{ fontSize: 110, color: "#ffd21f" }}>vs</div>
+        <div style={{ fontSize: 160 }}>RAYADOS</div>
+        <div style={{ fontSize: 70, marginTop: 30, background: TINTA, color: "#ffd21f", padding: "8px 30px", rotate: "-3deg" }}>LA VUELTA</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const Cierre: React.FC = () => {
+  const f = useCurrentFrame();
+  const s = interpolate(f, [0, 14], [0.6, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.back(2)) });
+  return (
+    <AbsoluteFill style={{ fontFamily: FUENTE, background: TINTA, alignItems: "center", justifyContent: "center", color: "#fff", textAlign: "center" }}>
+      <div style={{ scale: String(s) }}>
+        <div style={{ fontSize: 64, fontWeight: 800, color: "#ffd21f", letterSpacing: 6 }}>SÁBADO · 21:10</div>
+        <div style={{ fontSize: 120, fontWeight: 900, lineHeight: 1 }}>ESTADIO<br />BANORTE</div>
+        <div style={{ fontSize: 66, fontWeight: 900, marginTop: 50, background: "#e3122b", padding: "12px 30px", border: "6px solid #fff", rotate: "-2deg" }}>¿QUIÉN PASA? 👇</div>
+      </div>
+      <div style={{ position: "absolute", bottom: 330, left: 80, right: 80, fontSize: 28, opacity: 0.7 }}>
+        Sátira. Personajes ficticios inspirados en la ida real de cuartos del Apertura 2026 (Monterrey 0-0 América). Voces sintéticas.
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const AmericaMonterreyShort: React.FC = () => {
+  const cambios = LINEAS.filter((l, i) => i > 0 && planoSet(l.n) !== planoSet(LINEAS[i - 1].n)).map((l) => inicioDe(l.n));
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <Camara />
+      <Cabecera />
+      <Subtitulo />
+      <Sequence name="Intro" durationInFrames={INTRO}>
+        <Intro />
+      </Sequence>
+      <Sequence name="Cierre" from={DURACION - OUTRO}>
+        <Cierre />
+      </Sequence>
+
+      <Audio name="Jingle" src={staticFile("audio/jingle.wav")} volume={0.5} />
+      <Sequence name="Diálogo" from={INTRO}>
+        <Audio src={staticFile("ep3/dialogo.wav")} />
+      </Sequence>
+      <Sequence name="Cama" from={INTRO} durationInFrames={DURACION - INTRO - OUTRO}>
+        <Audio src={staticFile("audio/cama.wav")} loop volume={0.07} />
+      </Sequence>
+      {cambios.map((c) => (
+        <Sequence key={c} name="Whoosh" from={c - 6} durationInFrames={20}>
+          <Audio src={staticFile("audio/whoosh.wav")} volume={0.5} />
+        </Sequence>
+      ))}
+      {[6, 17, 20].map((n) => (
+        <Sequence key={n} name={`Golpe ${n}`} from={inicioDe(n)} durationInFrames={20}>
+          <Audio src={staticFile("audio/golpe.wav")} volume={0.55} />
+        </Sequence>
+      ))}
+      <Sequence name="Grada 18" from={inicioDe(18) - 3} durationInFrames={finDe(18) - inicioDe(18) + 3}>
+        <Audio src={staticFile("audio/grada.wav")} volume={0.3} />
+      </Sequence>
+      {[6, 14].map((n) => (
+        <Sequence key={`b${n}`} name={`Ba-dum-tss ${n}`} from={finDe(n) + 1} durationInFrames={40}>
+          <Audio src={staticFile("audio/badumtss.wav")} volume={0.5} />
+        </Sequence>
+      ))}
+      <Sequence name="Cierre jingle" from={DURACION - OUTRO}>
+        <Audio src={staticFile("audio/jingle.wav")} volume={0.45} />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
+
+const planoSet = (n: number) => {
+  const { plano } = { plano: (planoEn(inicioDe(n) + 1)).plano };
+  return plano.set;
+};

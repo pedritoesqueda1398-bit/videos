@@ -1,0 +1,7 @@
+{
+  "NARRADOR": {"voz": "kokoro:em_santa", "velocidad": 1.02},
+  "RAYADO": {"voz": "kokoro:em_alex", "tono": 1, "velocidad": 1.08},
+  "RAYADITO": {"voz": "kokoro:em_alex*0.5+ef_dora*0.5", "tono": 4, "velocidad": 1.12, "caricatura": true},
+  "ÁGUILA": {"voz": "kokoro:ef_dora", "tono": -1, "velocidad": 1.05},
+  "AGUILITA": {"voz": "es_MX-claude-high", "tono": 4, "velocidad": 1.1, "caricatura": true, "expresion": 0.8}
+}
