@@ -1,0 +1,150 @@
+{
+ "conejo/heroe": {
+  "w": 352,
+  "h": 827
+ },
+ "conejo/festeja": {
+  "w": 135,
+  "h": 210
+ },
+ "conejo/expr0": {
+  "w": 91,
+  "h": 131
+ },
+ "conejo/expr1": {
+  "w": 91,
+  "h": 131
+ },
+ "conejo/expr2": {
+  "w": 90,
+  "h": 131
+ },
+ "conejo/expr3": {
+  "w": 94,
+  "h": 131
+ },
+ "conejo/expr4": {
+  "w": 99,
+  "h": 131
+ },
+ "diez_azul/heroe": {
+  "w": 259,
+  "h": 837
+ },
+ "diez_azul/expr0": {
+  "w": 122,
+  "h": 138
+ },
+ "diez_azul/expr1": {
+  "w": 121,
+  "h": 138
+ },
+ "diez_azul/expr2": {
+  "w": 117,
+  "h": 138
+ },
+ "diez_azul/expr3": {
+  "w": 119,
+  "h": 140
+ },
+ "aguila/heroe": {
+  "w": 491,
+  "h": 642
+ },
+ "aguila/festeja": {
+  "w": 208,
+  "h": 218
+ },
+ "aguila/expr0": {
+  "w": 140,
+  "h": 124
+ },
+ "aguila/expr1": {
+  "w": 138,
+  "h": 126
+ },
+ "aguila/expr2": {
+  "w": 137,
+  "h": 123
+ },
+ "aguila/expr3": {
+  "w": 126,
+  "h": 127
+ },
+ "aguila/expr4": {
+  "w": 129,
+  "h": 128
+ },
+ "aguila/expr5": {
+  "w": 145,
+  "h": 128
+ },
+ "diez_negro/heroe": {
+  "w": 478,
+  "h": 665
+ },
+ "diez_negro/expr0": {
+  "w": 117,
+  "h": 144
+ },
+ "diez_negro/expr1": {
+  "w": 117,
+  "h": 145
+ },
+ "diez_negro/expr2": {
+  "w": 117,
+  "h": 146
+ },
+ "chiva/heroe": {
+  "w": 356,
+  "h": 675
+ },
+ "chiva/festeja": {
+  "w": 244,
+  "h": 272
+ },
+ "chiva/expr0": {
+  "w": 116,
+  "h": 142
+ },
+ "chiva/expr1": {
+  "w": 141,
+  "h": 152
+ },
+ "chiva/expr2": {
+  "w": 123,
+  "h": 152
+ },
+ "chiva/expr3": {
+  "w": 116,
+  "h": 147
+ },
+ "chiva/expr4": {
+  "w": 122,
+  "h": 147
+ },
+ "chiva/expr5": {
+  "w": 116,
+  "h": 144
+ },
+ "diez_chivas/heroe": {
+  "w": 309,
+  "h": 789
+ },
+ "diez_chivas/expr0": {
+  "w": 128,
+  "h": 148
+ },
+ "diez_chivas/expr1": {
+  "w": 127,
+  "h": 149
+ },
+ "diez_chivas/expr2": {
+  "w": 126,
+  "h": 147
+ },
+ "diez_chivas/expr3": {
+  "w": 130,
+  "h": 155
+ }
+}

@@ -86,3 +86,22 @@ export const PruebaEstiloDiez: React.FC = () => (
     ))}
   </AbsoluteFill>
 );
+
+import { Muneco, IdMuneco } from "./estilo/Muneco";
+import munecosDatos from "../public/arte/personajes/munecos.json";
+export const PruebaMunecos: React.FC = () => {
+  const ids: IdMuneco[] = ["conejo", "aguila", "chiva", "diez_chivas", "diez_azul"];
+  return (
+    <AbsoluteFill style={{ background: "#dfe6f5", fontFamily: F }}>
+      {ids.map((id, fila) => {
+        const exprs = Object.keys((munecosDatos as any)[id].exprs);
+        return [null, ...exprs].map((c, i) => (
+          <div key={`${id}${i}`} style={{ position: "absolute", left: 10 + i * (id === "aguila" ? 300 : 270), top: 10 + fila * 430, height: 420, width: id === "aguila" ? 290 : 260, overflow: "hidden" }}>
+            <Muneco id={id} alto={id === "aguila" ? 520 : 700} cara={c} style={id === "aguila" ? { marginLeft: -120 } : undefined} />
+            <div style={{ position: "absolute", left: 4, top: 4, fontSize: 22, fontWeight: 900, background: "#fff" }}>{c ?? "original"}</div>
+          </div>
+        ));
+      })}
+    </AbsoluteFill>
+  );
+};
