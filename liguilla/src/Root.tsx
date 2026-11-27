@@ -1,5 +1,5 @@
 import { Composition, Still } from "remotion";
-import { AntesDespues, TablaBocas, HojaPoses } from "./Laboratorio";
+import { AntesDespues, TablaBocas, HojaPoses, PruebaEstiloDiez } from "./Laboratorio";
 import { Liguilla } from "./Liguilla";
 import { DURACION, FPS } from "./datos/linea";
 import { ChivasPachucaShort } from "./ep2/Short";
@@ -45,6 +45,7 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
       />
       <Still id="AntesDespues" component={AntesDespues} width={1920} height={1060} />
+      <Still id="PruebaEstiloDiez" component={PruebaEstiloDiez} width={1920} height={1080} />
       <Still id="HojaPoses" component={HojaPoses} width={1920} height={1080} />
       <Still id="TablaBocas" component={TablaBocas} width={1920} height={1080} />
     </>

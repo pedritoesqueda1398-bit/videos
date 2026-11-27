@@ -72,3 +72,17 @@ export const HojaPoses: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+import { Mascota } from "./estilo/Mascota";
+export const PruebaEstiloDiez: React.FC = () => (
+  <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 30%, #2a4fa8 0%, #0b1638 70%)", fontFamily: F }}>
+    {[200, 960, 1720].map((x) => (
+      <div key={x} style={{ position: "absolute", left: x - 140, top: -40, width: 280, height: 500, background: "linear-gradient(rgba(190,225,255,0.35), transparent)", clipPath: "polygon(40% 0, 60% 0, 100% 100%, 0 100%)" }} />
+    ))}
+    {(["aguila", "chiva", "conejo"] as const).map((r, i) => (
+      <div key={r} style={{ position: "absolute", left: 60 + i * 620, top: 170, width: 520, height: 900 }}>
+        <Mascota raza={r} visema={i === 1 ? "A" : i === 2 ? "E" : "O"} boca={0.9} animo={i === 0 ? "feroz" : i === 1 ? "burla" : "normal"} numero={["7", "10", "9"][i]} />
+      </div>
+    ))}
+  </AbsoluteFill>
+);

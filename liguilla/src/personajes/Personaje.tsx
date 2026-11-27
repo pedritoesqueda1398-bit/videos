@@ -524,6 +524,13 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
         </g>
       ))}
       <line x1={110} y1={640} x2={290} y2={640} stroke="#e8ecf4" strokeWidth={10} strokeLinecap="round" transform={`translate(0 ${Math.sin((giroRueda * Math.PI) / 180) * 18})`} />
+      {actuacion ? (
+        <g>
+          <BrazoRig sx={72} sy={442 - actuacion.hombros} lado={-1} b={giro < 0 ? actuacion.der : actuacion.izq} piel="#e8ecf4" manga={p.camiseta[0]} />
+          <BrazoRig sx={328} sy={442 - actuacion.hombros} lado={1} b={giro < 0 ? actuacion.izq : actuacion.der} piel="#e8ecf4" manga={p.camiseta[0]} />
+        </g>
+      ) : (
+        <>
       <g transform={`rotate(${-brazo} 70 440)`}>
         <line x1={70} y1={440} x2={10} y2={520} {...T} strokeWidth={11} />
         <circle cx={8} cy={524} r={15} fill="#e8ecf4" {...T} strokeWidth={5} />
@@ -532,6 +539,8 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
         <line x1={330} y1={440} x2={390} y2={520} {...T} strokeWidth={11} />
         <circle cx={392} cy={524} r={15} fill="#e8ecf4" {...T} strokeWidth={5} />
       </g>
+        </>
+      )}
     </g>
   );
 
