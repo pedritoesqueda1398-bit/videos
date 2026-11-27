@@ -14,7 +14,10 @@ export type Especie =
   | "maquina"
   | "milito"
   | "mora"
-  | "chivita";
+  | "chivita"
+  | "tren"
+  | "vagon"
+  | "cachorro";
 
 export type Gesto = "normal" | "feliz" | "triste" | "presumido" | "confundido" | "enojado";
 
@@ -48,6 +51,9 @@ const PALETAS: Record<Especie, Paleta> = {
   mora: { piel: "#c98f68", sombra: "#a8714c", camiseta: ["#123e8f"], short: "#123e8f" },
   rayadito: { piel: "#e9b48c", sombra: "#c98f68", camiseta: ["#0d2a6b", "#ffffff"], rayas: "v", short: "#0d2a6b" },
   aguilita: { piel: "#8a5a2b", sombra: "#6b4220", camiseta: ["#ffd21f"], short: "#14215c" },
+  tren: { piel: "#c9d3e3", sombra: "#9aa7bd", camiseta: ["#1a49b8"], short: "#1a49b8" },
+  vagon: { piel: "#c9d3e3", sombra: "#9aa7bd", camiseta: ["#2f6be0"], short: "#2f6be0" },
+  cachorro: { piel: "#efbd57", sombra: "#cf9a33", camiseta: ["#0f7a3a"], short: "#ffffff" },
   chivita: { piel: "#f3eee6", sombra: "#d4cabb", camiseta: ["#d0102b", "#ffffff"], rayas: "v", short: "#102a6b" },
 };
 
@@ -166,6 +172,30 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
   // --- cabeza por especie -------------------------------------------------
   const cabeza = (() => {
     switch (especie) {
+      case "tren":
+      case "vagon":
+        return (
+          <g>
+            {especie === "tren" && (
+              <g>
+                {[0, 1, 2].map((i) => {
+                  const fase = ((t * (habla ? 1.6 : 0.8) + i * 12) % 36) / 36;
+                  return <circle key={i} cx={262 + fase * 60} cy={40 - fase * 150} r={22 + fase * 40} fill="#f2f4f8" {...T} strokeWidth={5} opacity={1 - fase * 0.9} />;
+                })}
+                <path d="M235 120 L240 40 L290 40 L295 120 Z" fill="#2a2f3a" {...T} />
+                <rect x={228} y={28} width={74} height={22} rx={6} fill="#2a2f3a" {...T} strokeWidth={6} />
+              </g>
+            )}
+            <circle cx={200} cy={250} r={150} fill={p.camiseta[0]} {...T} />
+            <circle cx={200} cy={250} r={128} fill={p.piel} {...T} strokeWidth={6} />
+            <path d="M80 300 C110 370 160 380 200 380 C240 380 290 370 320 300 C290 345 250 360 200 360 C150 360 110 345 80 300 Z" fill={p.sombra} />
+            {Array.from({ length: 12 }).map((_, i) => {
+              const a = (i / 12) * Math.PI * 2;
+              return <circle key={i} cx={200 + Math.cos(a) * 139} cy={250 + Math.sin(a) * 139} r={5} fill="#e8ecf4" />;
+            })}
+            {especie === "tren" && <circle cx={200} cy={112} r={22} fill={Math.floor(t / 10) % 2 ? "#fff7a8" : "#ffd21f"} {...T} strokeWidth={6} />}
+          </g>
+        );
       case "maquina":
         return (
           <g>
@@ -197,6 +227,17 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
                 <circle cx={305} cy={140} r={36} fill={p.piel} {...T} />
                 <circle cx={95} cy={140} r={16} fill="#e7a7a0" />
                 <circle cx={305} cy={140} r={16} fill="#e7a7a0" />
+              </g>
+            );
+          if (especie === "cachorro")
+            return (
+              <g>
+                {Array.from({ length: 10 }).map((_, i) => {
+                  const a = (i / 10) * Math.PI * 2;
+                  return <circle key={i} cx={200 + Math.cos(a) * 140} cy={250 + Math.sin(a) * 130} r={40} fill="#d07a2a" {...T} strokeWidth={6} />;
+                })}
+                <circle cx={110} cy={130} r={34} fill="#efbd57" {...T} />
+                <circle cx={290} cy={130} r={34} fill="#efbd57" {...T} />
               </g>
             );
           if (especie === "leon")
@@ -302,9 +343,9 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
             {furia > 0 && (
               <path d="M200 105 C315 105 340 190 335 255 C330 340 280 392 200 392 C120 392 70 340 65 255 C60 190 85 105 200 105 Z" fill="#ff1f1f" opacity={furia * 0.55} />
             )}
-            {especie === "leon" && <ellipse cx={200} cy={312} rx={78} ry={56} fill="#f6d79a" {...T} strokeWidth={6} />}
+            {(especie === "leon" || especie === "cachorro") && <ellipse cx={200} cy={312} rx={78} ry={56} fill="#f6d79a" {...T} strokeWidth={6} />}
             {pelo}
-            {(especie === "zorro" || especie === "tuza" || especie === "chiva" || especie === "chivita" || especie === "leon") && (
+            {(especie === "zorro" || especie === "tuza" || especie === "chiva" || especie === "chivita" || especie === "leon" || especie === "cachorro") && (
               <ellipse cx={200} cy={290} rx={20} ry={14} fill={TINTA} />
             )}
             {especie === "diablo" && <path d="M170 372 L200 440 L230 372 Z" fill="#2a1a12" {...T} strokeWidth={5} />}
@@ -321,7 +362,38 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
     }
   })();
 
-  const cuerpo = sinCuerpo ? null : (
+  const esTren = especie === "tren" || especie === "vagon";
+  const giro = t * (habla ? 9 : 2);
+  const cuerpoTren = (
+    <g>
+      <rect x={60} y={390} width={280} height={220} rx={24} fill={p.camiseta[0]} {...T} />
+      <rect x={60} y={390} width={280} height={40} rx={16} fill="#0d2a6b" {...T} strokeWidth={6} />
+      <rect x={84} y={450} width={232} height={70} rx={12} fill="#ffffff" {...T} strokeWidth={6} />
+      <text x={200} y={500} textAnchor="middle" fontFamily="Inter Display, Inter, sans-serif" fontWeight={900} fontSize={30} fill="#0d2a6b">
+        {especie === "tren" ? "LA MÁQUINA" : "VAGÓN 2"}
+      </text>
+      {especie === "tren" && <path d="M40 600 L360 600 L300 650 L100 650 Z" fill="#d81f2a" {...T} strokeWidth={6} />}
+      {[110, 200, 290].map((x) => (
+        <g key={x} transform={`rotate(${giro} ${x} 640)`}>
+          <circle cx={x} cy={640} r={38} fill="#d81f2a" {...T} />
+          <line x1={x - 30} y1={640} x2={x + 30} y2={640} stroke={TINTA} strokeWidth={6} />
+          <line x1={x} y1={610} x2={x} y2={670} stroke={TINTA} strokeWidth={6} />
+          <circle cx={x} cy={640} r={9} fill={TINTA} />
+        </g>
+      ))}
+      <line x1={110} y1={640} x2={290} y2={640} stroke="#e8ecf4" strokeWidth={10} strokeLinecap="round" transform={`translate(0 ${Math.sin((giro * Math.PI) / 180) * 18})`} />
+      <g transform={`rotate(${-brazo} 70 440)`}>
+        <line x1={70} y1={440} x2={10} y2={520} {...T} strokeWidth={11} />
+        <circle cx={8} cy={524} r={15} fill="#e8ecf4" {...T} strokeWidth={5} />
+      </g>
+      <g transform={`rotate(${brazo * 0.6} 330 440)`}>
+        <line x1={330} y1={440} x2={390} y2={520} {...T} strokeWidth={11} />
+        <circle cx={392} cy={524} r={15} fill="#e8ecf4" {...T} strokeWidth={5} />
+      </g>
+    </g>
+  );
+
+  const cuerpo = sinCuerpo ? null : esTren ? cuerpoTren : (
     <g>
       {/* piernas */}
       <line x1={170} y1={560} x2={162 - (habla ? Math.sin(t / 5) * 3 : 0)} y2={660} {...T} strokeWidth={12} />

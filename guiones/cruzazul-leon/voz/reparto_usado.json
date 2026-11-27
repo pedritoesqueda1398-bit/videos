@@ -1,0 +1,29 @@
+{
+  "NARRADOR": {
+    "voz": "kokoro:em_santa",
+    "velocidad": 1.02
+  },
+  "LEÓN": {
+    "voz": "es_ES-davefx-medium",
+    "tono": -4,
+    "velocidad": 1.02,
+    "expresion": 0.9
+  },
+  "CACHORRO": {
+    "voz": "kokoro:ef_dora*0.4+em_alex*0.6",
+    "tono": 5,
+    "velocidad": 1.1,
+    "caricatura": true
+  },
+  "MÁQUINA": {
+    "voz": "kokoro:em_alex",
+    "tono": -3,
+    "velocidad": 1.06
+  },
+  "VAGONCITO": {
+    "voz": "es_MX-claude-high",
+    "tono": 3,
+    "velocidad": 1.08,
+    "expresion": 0.8
+  }
+}
