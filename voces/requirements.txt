@@ -1,2 +1,4 @@
 piper-tts==1.8.0
 numpy
+kokoro-onnx
+soundfile

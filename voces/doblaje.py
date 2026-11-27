@@ -136,6 +136,31 @@ def asignar(personajes, reparto):
 
 
 _cache = {}
+_kokoro = None
+
+
+def kokoro():
+    global _kokoro
+    if _kokoro is None:
+        from kokoro_onnx import Kokoro
+        ruta = MODELOS / "kokoro"
+        if not (ruta / "kokoro-v1.0.onnx").exists():
+            sys.exit("Falta Kokoro: corre voces/instalar.sh")
+        _kokoro = Kokoro(str(ruta / "kokoro-v1.0.onnx"), str(ruta / "voices-v1.0.bin"))
+    return _kokoro
+
+
+def estilo_kokoro(nombre):
+    """'ef_dora' o mezcla 'em_alex*0.6+em_santa*0.4'."""
+    k = kokoro()
+    total, suma = None, 0.0
+    for parte in nombre.split("+"):
+        v, _, peso = parte.partition("*")
+        w = float(peso or 1)
+        e = k.get_voice_style(v.strip()) * w
+        total = e if total is None else total + e
+        suma += w
+    return total / suma
 
 
 def voz(nombre):
@@ -149,20 +174,30 @@ def voz(nombre):
 
 
 def sintetizar(texto, cfg, destino):
-    v = voz(cfg["voz"])
-    sc = SynthesisConfig(
-        speaker_id=cfg.get("hablante"),
-        length_scale=1.0 / float(cfg.get("velocidad", 1.0)),
-        noise_scale=float(cfg.get("expresion", 0.667)),
-    )
     with tempfile.TemporaryDirectory() as td:
         crudo = Path(td) / "crudo.wav"
-        with wave.open(str(crudo), "wb") as w:
-            v.synthesize_wav(texto, w, syn_config=sc)
+        if cfg["voz"].startswith("kokoro:"):
+            audio, sr = kokoro().create(texto, voice=estilo_kokoro(cfg["voz"][7:]),
+                                        speed=float(cfg.get("velocidad", 1.0)), lang="es")
+            with wave.open(str(crudo), "wb") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+                w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
+        else:
+            sc = SynthesisConfig(
+                speaker_id=cfg.get("hablante"),
+                length_scale=1.0 / float(cfg.get("velocidad", 1.0)),
+                noise_scale=float(cfg.get("expresion", 0.667)),
+            )
+            with wave.open(str(crudo), "wb") as w:
+                voz(cfg["voz"]).synthesize_wav(texto, w, syn_config=sc)
         filtros = []
         tono = float(cfg.get("tono", 0))
         if abs(tono) > 0.01:
-            filtros.append(f"rubberband=pitch={2 ** (tono / 12):.5f}:formant=shifted")
+            # formantes preservados en cambios pequeños: suena a otra persona, no a ardilla
+            formante = "preserved" if abs(tono) <= 4 and not cfg.get("caricatura") else "shifted"
+            filtros.append(f"rubberband=pitch={2 ** (tono / 12):.5f}:formant={formante}:pitchq=quality")
+        # pulido: quita graves sucios, da presencia y un poco de sala
+        filtros.append("highpass=f=80,equalizer=f=3000:t=q:w=1.2:g=2.5,acompressor=threshold=-18dB:ratio=3:attack=5:release=80")
         ef = cfg.get("efecto", "ninguno")
         if ef not in EFECTOS:
             sys.exit(f"Efecto '{ef}' desconocido. Opciones: {', '.join(EFECTOS)}")

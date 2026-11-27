@@ -1,0 +1,8 @@
+{
+  "NARRADOR": {"voz": "kokoro:em_santa", "velocidad": 1.0},
+  "MILITO": {"voz": "kokoro:em_alex", "tono": -1, "velocidad": 1.0},
+  "CHIVA": {"voz": "kokoro:ef_dora", "tono": 1, "velocidad": 1.05},
+  "CHIVITA": {"voz": "kokoro:ef_dora*0.6+em_alex*0.4", "tono": 5, "velocidad": 1.12, "caricatura": true},
+  "MORA": {"voz": "es_MX-ald-medium", "tono": -2, "velocidad": 0.97, "expresion": 0.8},
+  "TUZA": {"voz": "es_MX-claude-high", "tono": 2, "velocidad": 1.1, "expresion": 0.85}
+}

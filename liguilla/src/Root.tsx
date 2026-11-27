@@ -1,6 +1,8 @@
 import { Composition } from "remotion";
 import { Liguilla } from "./Liguilla";
 import { DURACION, FPS } from "./datos/linea";
+import { ChivasPachucaShort } from "./ep2/Short";
+import { DURACION as DURACION_EP2 } from "./ep2/datos";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -12,6 +14,14 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={1920}
         height={1080}
+      />
+      <Composition
+        id="ChivasPachucaShort"
+        component={ChivasPachucaShort}
+        durationInFrames={DURACION_EP2}
+        fps={30}
+        width={1080}
+        height={1920}
       />
     </>
   );

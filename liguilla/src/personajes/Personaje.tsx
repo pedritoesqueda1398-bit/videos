@@ -9,7 +9,10 @@ export type Especie =
   | "tuza"
   | "chiva"
   | "leon"
-  | "maquina";
+  | "maquina"
+  | "milito"
+  | "mora"
+  | "chivita";
 
 export type Gesto = "normal" | "feliz" | "triste" | "presumido" | "confundido" | "enojado";
 
@@ -22,6 +25,7 @@ type Props = {
   t: number; // frame, para movimientos secundarios
   lagrimas?: boolean;
   sinCuerpo?: boolean;
+  furia?: number; // 0-1: cara roja y vapor
 };
 
 const TINTA = "#1d1420";
@@ -38,6 +42,9 @@ const PALETAS: Record<Especie, Paleta> = {
   chiva: { piel: "#f3eee6", sombra: "#d4cabb", camiseta: ["#d0102b", "#ffffff"], rayas: "v", short: "#102a6b" },
   leon: { piel: "#e6aa3c", sombra: "#c58524", camiseta: ["#0f7a3a"], short: "#ffffff" },
   maquina: { piel: "#a9b4c2", sombra: "#7d8898", camiseta: ["#1a49b8"], short: "#ffffff" },
+  milito: { piel: "#efc29c", sombra: "#d39c74", camiseta: ["#1c1c22"], short: "#1c1c22" },
+  mora: { piel: "#c98f68", sombra: "#a8714c", camiseta: ["#123e8f"], short: "#123e8f" },
+  chivita: { piel: "#f3eee6", sombra: "#d4cabb", camiseta: ["#d0102b", "#ffffff"], rayas: "v", short: "#102a6b" },
 };
 
 const Ojos: React.FC<{ parpadeo: boolean; gesto: Gesto; robot?: boolean; t: number; mira: number }> = ({
@@ -144,7 +151,7 @@ const Camiseta: React.FC<{ p: Paleta; id: string }> = ({ p, id }) => (
   </g>
 );
 
-export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, habla, t, lagrimas, sinCuerpo }) => {
+export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, habla, t, lagrimas, sinCuerpo, furia = 0 }) => {
   const p = PALETAS[especie];
   const respira = Math.sin(t / 12) * 3;
   const brazo = habla ? Math.sin(t / 4.5) * 22 : Math.sin(t / 20) * 4;
@@ -208,6 +215,15 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
                 <path d="M280 140 Q305 70 270 40 Q270 100 235 120 Z" fill="#fff3d6" {...T} strokeWidth={6} />
               </g>
             );
+          if (especie === "chivita")
+            return (
+              <g>
+                <path d="M150 125 Q130 80 120 105 Q135 110 145 140 Z" fill="#9b8462" {...T} strokeWidth={6} />
+                <path d="M250 125 Q270 80 280 105 Q265 110 255 140 Z" fill="#9b8462" {...T} strokeWidth={6} />
+                <path d="M85 230 Q40 220 30 250 Q60 265 100 255 Z" fill={p.piel} {...T} strokeWidth={6} />
+                <path d="M315 230 Q360 220 370 250 Q340 265 300 255 Z" fill={p.piel} {...T} strokeWidth={6} />
+              </g>
+            );
           if (especie === "chiva")
             return (
               <g>
@@ -224,6 +240,24 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
             return (
               <g>
                 <path d="M70 290 Q40 120 200 85 Q360 120 330 290 L330 380 Q300 300 300 210 Q200 180 120 170 Q100 260 100 380 L70 380 Z" fill="#3a1f1a" {...T} />
+              </g>
+            );
+          if (especie === "milito")
+            return (
+              <g>
+                <path d="M78 215 Q80 110 200 100 Q322 110 322 215 Q300 150 200 152 Q105 150 78 215 Z" fill="#9a9aa2" {...T} />
+                <path d="M92 300 C110 380 160 392 200 392 C240 392 290 380 308 300 C290 350 250 365 200 365 C150 365 110 350 92 300 Z" fill="#8c8c94" opacity={0.55} />
+              </g>
+            );
+          if (especie === "mora")
+            return (
+              <g>
+                <path d="M74 230 Q60 95 200 92 Q345 95 326 230 Q318 140 250 135 Q200 160 140 135 Q85 145 74 230 Z" fill="#17110e" {...T} />
+                <g fill="none" {...T} strokeWidth={6}>
+                  <circle cx={144} cy={236} r={44} />
+                  <circle cx={256} cy={236} r={44} />
+                  <line x1={188} y1={232} x2={212} y2={232} />
+                </g>
               </g>
             );
           if (especie === "rayado")
@@ -246,10 +280,13 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
             {(especie === "zorro" || especie === "tuza") && (
               <ellipse cx={200} cy={318} rx={74} ry={54} fill="#fbf1e2" {...T} strokeWidth={6} />
             )}
-            {especie === "chiva" && <ellipse cx={200} cy={312} rx={70} ry={56} fill="#fde3cf" {...T} strokeWidth={6} />}
+            {(especie === "chiva" || especie === "chivita") && <ellipse cx={200} cy={312} rx={70} ry={56} fill="#fde3cf" {...T} strokeWidth={6} />}
+            {furia > 0 && (
+              <path d="M200 105 C315 105 340 190 335 255 C330 340 280 392 200 392 C120 392 70 340 65 255 C60 190 85 105 200 105 Z" fill="#ff1f1f" opacity={furia * 0.55} />
+            )}
             {especie === "leon" && <ellipse cx={200} cy={312} rx={78} ry={56} fill="#f6d79a" {...T} strokeWidth={6} />}
             {pelo}
-            {(especie === "zorro" || especie === "tuza" || especie === "chiva" || especie === "leon") && (
+            {(especie === "zorro" || especie === "tuza" || especie === "chiva" || especie === "chivita" || especie === "leon") && (
               <ellipse cx={200} cy={290} rx={20} ry={14} fill={TINTA} />
             )}
             {especie === "diablo" && <path d="M170 372 L200 440 L230 372 Z" fill="#2a1a12" {...T} strokeWidth={5} />}
@@ -284,6 +321,13 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
         <line x1={275} y1={435} x2={340} y2={520} {...T} strokeWidth={11} />
         <circle cx={342} cy={524} r={15} fill={robot ? p.sombra : p.piel} {...T} strokeWidth={5} />
       </g>
+      {(especie === "milito" || especie === "mora") && (
+        <g>
+          <path d="M160 425 L200 485 L240 425" fill="none" stroke="#e8e8e8" strokeWidth={6} />
+          <rect x={186} y={480} width={30} height={20} rx={6} fill="#c9c9c9" {...T} strokeWidth={4} />
+          <line x1={200} y1={420} x2={200} y2={530} stroke={especie === "milito" ? "#d0102b" : "#ffffff"} strokeWidth={10} />
+        </g>
+      )}
       {especie === "diablo" && (
         <path d={`M280 540 Q360 ${560 + Math.sin(t / 6) * 20} 350 470 L370 460 L355 495`} fill="none" {...T} strokeWidth={8} />
       )}
@@ -312,6 +356,16 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
               })}
             </g>
           )}
+          {furia > 0.3 &&
+            [0, 1, 2].map((i) => {
+              const fase = ((t * 1.4 + i * 9) % 26) / 26;
+              return (
+                <g key={i} opacity={(1 - fase) * furia}>
+                  <circle cx={70 - fase * 50} cy={170 - fase * 110} r={16 + fase * 26} fill="#ffffff" {...T} strokeWidth={4} />
+                  <circle cx={330 + fase * 50} cy={170 - fase * 110} r={16 + fase * 26} fill="#ffffff" {...T} strokeWidth={4} />
+                </g>
+              );
+            })}
           {gesto === "confundido" && (
             <path d="M330 150 q-14 24 0 34 q14 -10 0 -34" fill="#9ad8ff" {...T} strokeWidth={4} />
           )}

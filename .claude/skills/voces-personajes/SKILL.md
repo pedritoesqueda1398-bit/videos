@@ -32,7 +32,18 @@ PORTERO (nervioso): ¡Lo tengo controlado!
 
 ## 2. Reparto → `reparto.json`
 
-Voces disponibles (`voces/modelos/`):
+Voces disponibles. **Prioriza Kokoro**: suena más natural que Piper (el usuario pidió mejores voces). Usa Piper para tener más variedad de timbres o acento mexicano/argentino.
+
+| Voz Kokoro | Timbre | Bueno para |
+|---|---|---|
+| `kokoro:em_alex` | hombre adulto, natural | entrenador, protagonista |
+| `kokoro:em_santa` | hombre grave y cálido | narrador |
+| `kokoro:ef_dora` | mujer, natural | presentadora, personaje femenino |
+| `kokoro:ef_dora*0.6+em_alex*0.4` + `tono 5, caricatura: true` | niño | personaje pequeño |
+
+Mezclas: `kokoro:A*peso+B*peso` crea voces nuevas. `caricatura: true` permite el efecto ardilla en tonos ≥ 5; si no, los formantes se preservan y la voz suena a otra persona, no a ardilla.
+
+Voces Piper (`voces/modelos/`):
 
 | Voz | Timbre | Bueno para |
 |---|---|---|
