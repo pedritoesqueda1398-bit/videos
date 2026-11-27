@@ -1,0 +1,7 @@
+{
+  "NARRADOR": {"voz": "es_ES-davefx-medium", "tono": -2, "velocidad": 0.92},
+  "PORTERO": {"voz": "es_MX-ald-medium", "tono": 2, "velocidad": 1.05},
+  "ÁRBITRO": {"voz": "es_ES-sharvard-medium", "hablante": 1, "tono": -3, "efecto": "estadio"},
+  "ABUELA": {"voz": "es_AR-daniela-high", "tono": -1, "velocidad": 1.15, "expresion": 0.9},
+  "LOCUTOR DE RADIO": {"voz": "es_ES-sharvard-medium", "hablante": 0, "tono": 1, "velocidad": 1.2, "efecto": "radio"}
+}

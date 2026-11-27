@@ -1,0 +1,10 @@
+# Prueba de doblaje: final del torneo de barrio
+NARRADOR: Minuto noventa. La final del torneo de barrio está empatada.
+PORTERO (nervioso): Tranquilos, chicos. Lo tengo todo controlado.
+DELANTERO (chulesco): ¿Controlado? ¡Si llevas los guantes al revés!
+[pausa 0.5]
+ÁRBITRO: ¡Penalti!
+ABUELA (desde la grada): ¡Ese árbitro está comprado! ¡Lo vi comprando churros!
+PORTERO: Abuela, por favor...
+LOCUTOR DE RADIO: ¡Atención, España! ¡Esto se pone muy feo!
+NARRADOR: Y entonces, ocurrió lo imposible.
