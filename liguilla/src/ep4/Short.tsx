@@ -2,8 +2,9 @@ import React from "react";
 import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio } from "@remotion/media";
 import { Personaje } from "../personajes/Personaje";
+import { visemaEn } from "../personajes/labios";
 import {
-  bocaDe, COLOR, DURACION, ESPECIE, finDe, gestoDe, inicioDe, INTRO, lineaEn, LINEAS, NOMBRE, OUTRO, parpadea, planoEn, Set, ultimaLinea,
+  bocaDe, COLOR, enDialogo, DURACION, ESPECIE, finDe, gestoDe, inicioDe, INTRO, lineaEn, LINEAS, NOMBRE, OUTRO, parpadea, planoEn, Set, ultimaLinea,
 } from "./datos";
 
 const FUENTE = "Inter Display, Inter, sans-serif";
@@ -26,7 +27,13 @@ const cara = (q: string) => {
 const Actor: React.FC<{ q: string }> = ({ q }) => {
   const f = useCurrentFrame();
   const p = POS[q];
-  const habla = lineaEn(f)?.personaje === q;
+  const actual = lineaEn(f);
+  const habla = actual?.personaje === q;
+  const visema = habla && actual ? visemaEn(actual.texto, actual.boca, enDialogo(f) - actual.inicioFrame) : "reposo";
+  const giro = p.left + p.ancho / 2 < 540 ? 0.45 : -0.45;
+  const proxima = LINEAS.find((x) => x.personaje === q && inicioDe(x.n) >= f);
+  const falta = proxima ? inicioDe(proxima.n) - f : 99;
+  const anticipa = !habla && falta <= 6 ? (6 - falta) / 6 : 0;
   const boca = bocaDe(q, f);
   const gesto = gestoDe(q, f);
   const l = ultimaLinea(f);
@@ -34,7 +41,7 @@ const Actor: React.FC<{ q: string }> = ({ q }) => {
   const lagrimas = q === "LEÓN" && habla && !!l && (l.n === 2 || l.n === 6);
   return (
     <div style={{ position: "absolute", left: p.left, top: cara(q).top, width: p.ancho, height: p.ancho * 1.8, translate: `0px ${habla ? -boca * 16 : 0}px` }}>
-      <Personaje especie={ESPECIE[q]} boca={boca} parpadeo={parpadea(q, f)} gesto={gesto} habla={habla} t={f} furia={furia} lagrimas={lagrimas} />
+      <Personaje especie={ESPECIE[q]} boca={boca} parpadeo={parpadea(q, f)} gesto={gesto} habla={habla} t={f} furia={furia} visema={visema} giro={giro} anticipa={anticipa} lagrimas={lagrimas} />
     </div>
   );
 };

@@ -1,0 +1,52 @@
+import React from "react";
+import { AbsoluteFill } from "remotion";
+import { Personaje, Especie, Gesto } from "./personajes/Personaje";
+import { PersonajeV1 } from "./personajes/PersonajeV1";
+import type { Visema } from "./personajes/labios";
+
+const F = "Inter Display, Inter, sans-serif";
+const CAST: { e: Especie; g: Gesto; giro: number; v: Visema; b: number }[] = [
+  { e: "milito", g: "enojado", giro: 0.5, v: "A", b: 1 },
+  { e: "mora", g: "presumido", giro: -0.5, v: "O", b: 0.8 },
+  { e: "rayado", g: "feliz", giro: 0.5, v: "E", b: 0.9 },
+  { e: "tuza", g: "confundido", giro: -0.5, v: "U", b: 0.7 },
+  { e: "leon", g: "triste", giro: 0.5, v: "A", b: 0.8 },
+  { e: "tren", g: "normal", giro: -0.5, v: "I", b: 0.8 },
+];
+
+export const AntesDespues: React.FC = () => (
+  <AbsoluteFill style={{ background: "#f1ece2", fontFamily: F }}>
+    {["ANTES", "DESPUÉS"].map((t, fila) => (
+      <div key={t} style={{ position: "absolute", left: 30, top: 40 + fila * 520, fontSize: 44, fontWeight: 900, color: fila ? "#0f7a3a" : "#9a2a2a", writingMode: "vertical-rl", rotate: "180deg", height: 480, textAlign: "center" }}>{t}</div>
+    ))}
+    {CAST.map((c, i) => (
+      <React.Fragment key={c.e}>
+        <div style={{ position: "absolute", left: 110 + i * 300, top: 20, width: 270, height: 486 }}>
+          <PersonajeV1 especie={c.e} boca={c.b} parpadeo={false} gesto={c.g} habla t={10} />
+        </div>
+        <div style={{ position: "absolute", left: 110 + i * 300, top: 545, width: 270, height: 486 }}>
+          <Personaje especie={c.e} boca={c.b} parpadeo={false} gesto={c.g} habla t={10} giro={c.giro} visema={c.v} />
+        </div>
+      </React.Fragment>
+    ))}
+  </AbsoluteFill>
+);
+
+const VISEMAS: Visema[] = ["reposo", "A", "E", "I", "O", "U", "MBP", "FV", "L", "C"];
+const SONIDO: Record<Visema, string> = { reposo: "silencio", A: "a", E: "e", I: "i / y", O: "o", U: "u", MBP: "m b p v", FV: "f", L: "l r n d t", C: "s c k g…" };
+
+export const TablaBocas: React.FC = () => (
+  <AbsoluteFill style={{ background: "#f1ece2", fontFamily: F }}>
+    {VISEMAS.map((v, i) => (
+      <div key={v} style={{ position: "absolute", left: 40 + (i % 5) * 372, top: 20 + Math.floor(i / 5) * 530, width: 340, textAlign: "center" }}>
+        <div style={{ height: 440, overflow: "hidden" }}>
+          <div style={{ width: 340, height: 612, marginTop: -40 }}>
+            <Personaje especie="milito" boca={1} parpadeo={false} gesto="normal" habla={false} t={0} giro={0.3} visema={v} sinCuerpo />
+          </div>
+        </div>
+        <div style={{ fontSize: 40, fontWeight: 900, color: "#1d1420" }}>{v}</div>
+        <div style={{ fontSize: 26, color: "#555" }}>{SONIDO[v]}</div>
+      </div>
+    ))}
+  </AbsoluteFill>
+);

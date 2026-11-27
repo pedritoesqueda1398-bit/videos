@@ -1,4 +1,5 @@
-import { Composition } from "remotion";
+import { Composition, Still } from "remotion";
+import { AntesDespues, TablaBocas } from "./Laboratorio";
 import { Liguilla } from "./Liguilla";
 import { DURACION, FPS } from "./datos/linea";
 import { ChivasPachucaShort } from "./ep2/Short";
@@ -43,6 +44,8 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
+      <Still id="AntesDespues" component={AntesDespues} width={1920} height={1060} />
+      <Still id="TablaBocas" component={TablaBocas} width={1920} height={1080} />
     </>
   );
 };
