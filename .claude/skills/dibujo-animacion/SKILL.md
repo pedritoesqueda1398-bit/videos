@@ -23,6 +23,22 @@ Fuentes estudiadas (resúmenes y material didáctico, no los libros completos): 
 | **Énfasis** | En los picos de voz (boca > 0.8) se levantan las cejas y se abren los ojos. | automático |
 | **Brillo en los ojos** | Punto de luz en la pupila: da vida a la mirada. | automático |
 
+### Muñeco articulado y actuación (nivel serie de TV ~2010, estilo cut-out Flash/Toon Boom)
+
+`actuacion.ts` + `BrazoRig`/`ManoDibujo` en `Personaje.tsx`:
+
+- **Brazo de dos segmentos** (hombro → codo → muñeca, 74 + 68 px), manga del equipo, contorno por capas. Convención: `h` = ángulo del hombro (0 colgando, + hacia fuera/arriba), `c` = doblez del codo (antebrazo = h − c; + hacia dentro/abajo, − hacia fuera/arriba).
+- **Biblioteca de manos**: `abierta`, `palma` (hacia arriba), `puno`, `senala`, `pulgar`.
+- **Biblioteca de poses** (`POSES`): reposo, escucha (mano en la cadera), explica, explica2, senala, jarras, triunfo, pulgar, encoge, desesperado (manos a la cabeza), grita, piensa, miedo. Hoja de control: Still `HojaPoses`.
+- **Una pose clave por frase**, elegida por la emoción de la acotación y, si no hay, por la puntuación (`poseDeFrase`). Regla de los mentores de acting: pocas poses, que cambien con el estado emocional, no con cada palabra.
+- **Transición**: entra 4 frames antes de hablar, con 3 frames de anticipación en sentido contrario y `spring` poco amortiguado (rebote y asentamiento). Diez frames después de su frase vuelve a `escucha`.
+- **Moving hold**: la pose nunca se congela (oscilación lenta de hombro y codo).
+- **Acentos**: en cada pico de voz (máximo local > 0.85) la cabeza asiente y se recupera en 6 frames.
+- **Inclinación de cabeza por pose**: arriba = confianza (jarras, triunfo), abajo = inseguridad (encoge, miedo, desesperado).
+- **Eye darts** de quien escucha: saltos secos de mirada cada 1-2 s.
+- **Espejo**: si el personaje mira a la izquierda (`giro < 0`), el brazo activo es el izquierdo, para que señale hacia su interlocutor.
+- **Cámara**: plano medio (zoom ≤ 1.55, encuadre más bajo) para que se vean los gestos; el primer plano extremo se reserva para los remates (`sacude`).
+
 Los episodios conectan todo en su `Actor`/`Hablante` (visema, giro según el lado del encuadre, anticipación con la próxima frase del personaje). Para ver el estado: Stills `AntesDespues` y `TablaBocas` en Remotion Studio.
 
 ## Principios para cada escena nueva
@@ -39,8 +55,10 @@ Los episodios conectan todo en su `Actor`/`Hablante` (visema, giro según el lad
 
 ## Próximas mejoras (pendientes)
 
-- Codo en los brazos para poses más expresivas (dos segmentos y cinemática simple).
-- Manos con forma (puño, señalar, palma abierta) por gesto.
+- Rodillas y ciclo de caminata (entradas y salidas de cuadro; doble rebote de Preston Blair).
+- Brazos articulados para el tren y el robot (hoy usan brazos simples).
+- Contraplanos por encima del hombro (dibujar la nuca de cada personaje).
+- Fondos con capas y paralaje en los paneos de cámara.
 - Turnarounds: dibujo de perfil para planos laterales.
 - Pantalla dividida para llamadas y el segmento de aficionados (ver `satira-futbol-mx`).
 - Patrocinadores parodia en las camisetas.

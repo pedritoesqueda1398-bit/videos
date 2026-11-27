@@ -1,7 +1,8 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { Personaje } from "../personajes/Personaje";
-import { bocaDe, enDialogo, ESPECIE, gestoDe, lineaEn, parpadea } from "../datos/linea";
+import { bocaDe, enDialogo, ESPECIE, gestoDe, lineaEn, LINEAS, parpadea } from "../datos/linea";
+import { actuacionEn } from "../personajes/actuacion";
 import { visemaEn } from "../personajes/labios";
 
 /** Un personaje conectado al doblaje: boca, gesto, parpadeo y rebote al hablar. */
@@ -25,6 +26,7 @@ export const Hablante: React.FC<{ quien: string; ancho: number; lagrimas?: boole
         lagrimas={lagrimas}
         sinCuerpo={sinCuerpo}
         visema={visema}
+        actuacion={actuacionEn(quien, LINEAS, enDialogo(f), 30)}
       />
     </div>
   );

@@ -1,5 +1,6 @@
 import React, { useId } from "react";
 import type { Visema } from "./labios";
+import type { Actuacion, Brazo, Mano } from "./actuacion";
 
 export type Especie =
   | "presentadora"
@@ -35,6 +36,52 @@ type Props = {
   visema?: Visema; // forma de boca (Preston Blair); sin ella, solo apertura
   giro?: number; // -1..1: vista de 3/4 (+ mira a la derecha)
   anticipa?: number; // 0-1: preparación antes de hablar (se agacha)
+  actuacion?: Actuacion; // muñeco articulado: poses de brazos, hombros, acentos, miradas
+};
+
+// ---- muñeco articulado: brazo de dos segmentos + biblioteca de manos -------------------
+const ManoDibujo: React.FC<{ mano: Mano; x: number; y: number; ang: number; lado: number; piel: string }> = ({ mano, x, y, ang, lado, piel }) => {
+  // coordenadas locales: +y apunta a lo largo del antebrazo
+  const rot = -ang * lado;
+  const dedo = (dx: number, dy: number, largo: number, a: number, k: number) => (
+    <g key={k} transform={`translate(${dx} ${dy}) rotate(${a})`}>
+      <rect x={-6} y={-2} width={12} height={largo} rx={6} fill={piel} {...T} strokeWidth={4} />
+    </g>
+  );
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      {mano === "abierta" && [dedo(-11, 10, 20, 22, 0), dedo(-4, 13, 24, 6, 1), dedo(4, 13, 24, -6, 2), dedo(11, 10, 20, -22, 3), dedo(-15 * lado, 0, 18, 70 * lado, 4)]}
+      {mano === "palma" && [dedo(-10, 8, 18, 30, 0), dedo(-2, 11, 21, 10, 1), dedo(6, 11, 21, -10, 2), dedo(13, 7, 17, -30, 3), dedo(-16 * lado, -2, 16, 90 * lado, 4)]}
+      {mano === "senala" && dedo(0, 10, 34, 0, 0)}
+      {mano === "pulgar" && <g transform={`rotate(${-rot})`}>{dedo(0, -8, 28, 180, 0)}</g>}
+      <circle cx={0} cy={4} r={mano === "puno" || mano === "senala" || mano === "pulgar" ? 17 : 15} fill={piel} {...T} strokeWidth={5} />
+      {(mano === "puno" || mano === "senala" || mano === "pulgar") && (
+        <path d="M-10 10 q3 4 6 0 M-2 12 q3 4 6 0 M6 10 q3 4 6 0" fill="none" {...T} strokeWidth={2.5} />
+      )}
+    </g>
+  );
+};
+
+const BrazoRig: React.FC<{ sx: number; sy: number; lado: number; b: Brazo; piel: string; manga: string }> = ({ sx, sy, lado, b, piel, manga }) => {
+  const L1 = 74, L2 = 68;
+  const r = (g: number) => (g * Math.PI) / 180;
+  const ex = sx + lado * Math.sin(r(b.h)) * L1, ey = sy + Math.cos(r(b.h)) * L1;
+  const a2 = b.h - b.c;
+  const hx = ex + lado * Math.sin(r(a2)) * L2, hy = ey + Math.cos(r(a2)) * L2;
+  const seg = (x1: number, y1: number, x2: number, y2: number, color: string, w: number) => (
+    <>
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={TINTA} strokeWidth={w + 9} strokeLinecap="round" />
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={w} strokeLinecap="round" />
+    </>
+  );
+  return (
+    <g>
+      {seg(ex, ey, hx, hy, piel, 21)}
+      {seg(sx, sy, ex, ey, piel, 23)}
+      {seg(sx, sy, sx + (ex - sx) * 0.6, sy + (ey - sy) * 0.6, manga, 30)}
+      <ManoDibujo mano={b.mano} x={hx} y={hy} ang={a2} lado={lado} piel={piel} />
+    </g>
+  );
 };
 
 const TINTA = "#1d1420";
@@ -248,7 +295,7 @@ const Nariz: React.FC<{ n: [number, number, number]; g: number; piel: string; so
   );
 };
 
-export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, habla, t, lagrimas, sinCuerpo, furia = 0, visema, giro = 0, anticipa = 0 }) => {
+export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, habla, t, lagrimas, sinCuerpo, furia = 0, visema, giro = 0, anticipa = 0, actuacion }) => {
   const uid = useId().replace(/:/g, "");
   const p = PALETAS[especie];
   const respira = Math.sin(t / 12) * 3;
@@ -504,6 +551,21 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
       <rect x={120} y={515} width={160} height={55} rx={12} fill={p.short} {...T} />
       <Camiseta p={p} id={especie} />
       {/* brazos */}
+      {actuacion ? (
+        (() => {
+          const espejo = giro < 0; // mirando a la izquierda: el brazo "activo" es el izquierdo
+          const bi = espejo ? actuacion.der : actuacion.izq;
+          const bd = espejo ? actuacion.izq : actuacion.der;
+          const sy = 438 - actuacion.hombros;
+          return (
+            <g>
+              <BrazoRig sx={126} sy={sy} lado={-1} b={bi} piel={robot ? p.sombra : p.piel} manga={p.camiseta[0]} />
+              <BrazoRig sx={274} sy={sy} lado={1} b={bd} piel={robot ? p.sombra : p.piel} manga={p.camiseta[0]} />
+            </g>
+          );
+        })()
+      ) : (
+        <>
       <g transform={`rotate(${-brazo} 125 435)`}>
         <line x1={125} y1={435} x2={60} y2={520} stroke={TINTA} strokeWidth={28} strokeLinecap="round" />
         <line x1={125} y1={435} x2={60} y2={520} stroke={robot ? p.sombra : p.piel} strokeWidth={19} strokeLinecap="round" />
@@ -518,6 +580,8 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
         <circle cx={342} cy={524} r={19} fill={robot ? p.sombra : p.piel} {...T} strokeWidth={5} />
         <path d={`M332 510 q6 -8 12 0`} fill="none" {...T} strokeWidth={3} />
       </g>
+        </>
+      )}
       {(especie === "milito" || especie === "mora") && (
         <g>
           <path d="M160 425 L200 485 L240 425" fill="none" stroke="#e8e8e8" strokeWidth={6} />
@@ -559,12 +623,12 @@ export const Personaje: React.FC<Props> = ({ especie, boca, parpadeo, gesto, hab
         <g className={`sil-${uid}`}>{cuerpo}</g>
         {cuerpo}
         <g mask={`url(#mb-${uid})`}>{sombra}</g>
-        <g transform={`rotate(${ladeo + anticipa * 4} 200 380) translate(200 380) scale(${1 - estira * 0.5 + anticipa * 0.02} ${1 + estira - anticipa * 0.03}) translate(-200 -380)`}>
+        <g transform={`translate(0 ${(actuacion?.acento ?? 0) * 9 - (actuacion?.hombros ?? 0) * 0.4}) rotate(${ladeo + anticipa * 4 + (actuacion?.cabeza ?? 0) * (giro < 0 ? -1 : 1) + (actuacion?.acento ?? 0) * 3} 200 380) translate(200 380) scale(${1 - estira * 0.5 + anticipa * 0.02} ${1 + estira - anticipa * 0.03}) translate(-200 -380)`}>
           <g className={`sil-${uid}`}>{cabeza}</g>
           {cabeza}
           <g mask={`url(#mc-${uid})`}>{sombra}</g>
           <g transform={`translate(${200 + caraX} 0) scale(${caraS} 1) translate(-200 0)`}>
-            <Ojos parpadeo={parpadeo} gesto={gesto} robot={robot} t={t} mira={mira} enfasis={enfasis} />
+            <Ojos parpadeo={parpadeo} gesto={gesto} robot={robot} t={t} mira={mira + (actuacion?.mirada ?? 0) * 2} enfasis={enfasis} />
             {nariz && <Nariz n={nariz} g={giro} piel={p.piel} sombra={p.sombra} />}
             <g transform={`translate(${nariz ? giro * 10 : 0} ${nariz ? Math.max(0, 268 + nariz[0] * 0.62 + nariz[1] * 0.9 - 306) : 0})`}>
               <Boca boca={boca} gesto={gesto} pico={especie === "aguila" || especie === "aguilita"} dientes={especie === "tuza"} robot={robot} visema={visema} />

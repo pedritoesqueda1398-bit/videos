@@ -50,3 +50,25 @@ export const TablaBocas: React.FC = () => (
     ))}
   </AbsoluteFill>
 );
+
+import { POSES, NombrePose } from "./personajes/actuacion";
+export const HojaPoses: React.FC = () => {
+  const nombres = Object.keys(POSES) as NombrePose[];
+  return (
+    <AbsoluteFill style={{ background: "#f1ece2", fontFamily: F }}>
+      {nombres.map((n, i) => {
+        const P = POSES[n] as { izq: any; der: any; hombros?: number; cabeza?: number };
+        const giro = i % 2 ? -0.45 : 0.45;
+        return (
+          <div key={n} style={{ position: "absolute", left: 20 + (i % 7) * 272, top: 10 + Math.floor(i / 7) * 530, width: 250, textAlign: "center" }}>
+            <div style={{ width: 250, height: 450 }}>
+              <Personaje especie={i % 2 ? "mora" : "milito"} boca={0.5} parpadeo={false} gesto="normal" habla t={0} giro={giro} visema="E"
+                actuacion={{ izq: P.izq, der: P.der, hombros: P.hombros ?? 0, cabeza: P.cabeza ?? 0, acento: 0, mirada: 0 }} />
+            </div>
+            <div style={{ fontSize: 30, fontWeight: 900 }}>{n}</div>
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};

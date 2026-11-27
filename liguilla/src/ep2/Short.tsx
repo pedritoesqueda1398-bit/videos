@@ -3,6 +3,7 @@ import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFram
 import { Audio } from "@remotion/media";
 import { Personaje } from "../personajes/Personaje";
 import { visemaEn } from "../personajes/labios";
+import { actuacionEn } from "../personajes/actuacion";
 import {
   bocaDe, COLOR, enDialogo, DURACION, ESPECIE, finDe, gestoDe, inicioDe, INTRO, lineaEn, LINEAS, NOMBRE, OUTRO, parpadea, planoEn, Set, ultimaLinea,
 } from "./datos";
@@ -35,13 +36,14 @@ const Actor: React.FC<{ q: string }> = ({ q }) => {
   const proxima = LINEAS.find((x) => x.personaje === q && inicioDe(x.n) >= f);
   const falta = proxima ? inicioDe(proxima.n) - f : 99;
   const anticipa = !habla && falta <= 6 ? (6 - falta) / 6 : 0;
+  const actuacion = actuacionEn(q, LINEAS, enDialogo(f), 30);
   const boca = bocaDe(q, f);
   const gesto = gestoDe(q, f);
   const l = ultimaLinea(f);
   const furia = q === "MILITO" && l && (l.n === 10 || l.n === 22) && l.personaje === "MILITO" ? (l.n === 22 ? 1 : 0.7) : 0;
   return (
     <div style={{ position: "absolute", left: p.left, top: cara(q).top, width: p.ancho, height: p.ancho * 1.8, translate: `0px ${habla ? -boca * 16 : 0}px` }}>
-      <Personaje especie={ESPECIE[q]} boca={boca} parpadeo={parpadea(q, f)} gesto={gesto} habla={habla} t={f} furia={furia} visema={visema} giro={giro} anticipa={anticipa} />
+      <Personaje especie={ESPECIE[q]} boca={boca} parpadeo={parpadea(q, f)} gesto={gesto} habla={habla} t={f} furia={furia} visema={visema} giro={giro} anticipa={anticipa} actuacion={actuacion} />
     </div>
   );
 };
@@ -196,9 +198,10 @@ const Camara: React.FC = () => {
   const f = useCurrentFrame();
   const { plano, n, desde } = planoEn(f);
   const prog = Math.min(1, (f - desde) / 120);
-  const s = plano.zoom * (1 + 0.035 * prog);
+  // plano medio para que se vean los gestos; el primer plano extremo solo en los remates
+  const s = (plano.sacude ? plano.zoom : Math.min(plano.zoom, 1.55)) * (1 + 0.035 * prog);
   const foco = plano.foco === "general" ? { x: 540, y: 1000 } : cara(plano.foco);
-  const fy = plano.foco === "general" ? 1000 : foco.y + 60;
+  const fy = plano.foco === "general" ? 1000 : foco.y + (plano.sacude ? 60 : 170);
   const sacude = plano.sacude && f - desde < 24 ? Math.sin(f * 2.9) * 22 * (1 - (f - desde) / 24) : 0;
   const tx = 540 - foco.x * s + sacude;
   const ty = 780 - fy * s + sacude * 0.6;
