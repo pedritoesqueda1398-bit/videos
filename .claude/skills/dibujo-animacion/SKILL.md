@@ -7,7 +7,28 @@ description: Guía de dibujo y animación de los personajes de caricatura (SVG e
 
 Fuentes estudiadas (resúmenes y material didáctico, no los libros completos): los 12 principios de *The Illusion of Life* (Thomas y Johnston, 1981), *The Animator's Survival Kit* (Richard Williams: timing, spacing, pose a pose), el método de lip-sync de Preston Blair (visemas), *The Mad Art of Caricature* (Tom Richmond: "la caricatura es el arte de la reducción a lo esencial"), guías de diseño de personajes (silueta, lenguaje de formas) y de sombreado toon (contorno, luz de borde, sombras con forma). Más la observación de fotogramas de Marcatoons.
 
-## Lo que ya está implementado en `Personaje.tsx`
+## Muñecos articulados con el arte del usuario (método principal desde nov 2026)
+
+Cuando el usuario da hojas de modelo (ilustraciones), **no dibujar a mano en SVG**: convertir su arte en muñecos de recortes articulados. Pipeline (`liguilla/scripts/`, Python de `voces/.venv`):
+
+1. **Escalar x4 con IA** (`escalar.py`): Real-ESRGAN *anime 6B* en ONNX (BSD-3; `huggingface.co/RekluzLabs/realesrgan_anime6b.onnx`, guardar en `liguilla/modelos/`). Por mosaicos con solape, CPU, ~55 s por hoja de 1500x1000. Salida en `liguilla/arte_x4/` (ignorado en git).
+2. **Recorte limpio** (`recorte2.py`): fondo = blanco conectado al borde + huecos encerrados marcados a mano (entre las piernas); alfa del borde por luminancia y color descontaminado (sin halo blanco); `suelo` elimina la sombra gris del piso. `python recorte2.py huecos HOJA x0,y0,x1,y1 out.png` dibuja los huecos con coordenadas para elegirlos.
+3. **Vistas frontales** (`frentes.py`): caja de la vista frontal de cada personaje en la hoja (coordenadas 1x).
+4. **Rig** (`rig.py`, config `CFG` por personaje en coordenadas de `frente.png`):
+   - Polígonos de cabeza, brazos, piernas y mangas. Las zonas cerradas del dibujo van a la pieza donde cae la mayor parte de su área; las líneas negras, a la pieza de delante. **Los polígonos de piernas y brazos no deben solaparse** (si no, plumas o dedos acaban en la pieza equivocada).
+   - Torso rellenado (inpainting **sólo con colores del torso**) donde lo tapaban brazos y cuello, y con contorno propio.
+   - Brazos y piernas prolongados por arriba (escondidos bajo manga y short); mangas copiadas encima del brazo.
+   - **Codo**: el brazo se parte en `codo.i/d` (y) y lleva una articulación redonda del color del brazo detrás. Alas (Águila) = una pieza.
+   - **Mandíbula**: franja vertical bajo el labio (`boca.borde`), con dientes excluidos; deja un hueco que se ve como interior de boca con lengua al bajar (`dmax`).
+   - **Párpados**: elipses de los ojos + color de piel muestreado en `parpado`.
+   - Limpieza: sombra del piso bajo los zapatos, fragmentos sueltos.
+   - Vista de control: `seg_<id>.png` (cada pieza de un color + pivotes).
+5. **Componente** `src/estilo/Rig.tsx`: `<Rig id alto pose={{hombroI, codoI, hombroD, codoD, caderaI, caderaD, cabeza, torso, boca, parpadeo, salto, aplasta}} />` + `POSES_RIG` (reposo, punoArriba, brazosArriba, jarras, encoge, senala, festejo) + `mezclarPose`. Hoja de control: Still `HojaRig`.
+6. **Actuación** (ver `trailer/TrailerRig.tsx`): `caida()` (cae y se aplasta al aterrizar), `poseEn()` pose a pose con spring de rebote, `vaiven()` para aleteos/puños, `vida()` respiración, boca desde la envolvente de la voz, parpadeo cada ~2,5 s, cámara con acercamiento lento.
+
+Personajes listos: `conejo` (Cruz Azul), `chiva`, `aguila` (América), `diez` (presentador, camiseta azul). Para uno nuevo: vista frontal en la hoja → `FRENTES` → `CFG` (mirar `rej_<id>.png` y `cara_<id>.png` con rejilla) → `rig.py` → revisar `seg_<id>.png` y `HojaRig`.
+
+## Lo que ya está implementado en `Personaje.tsx` (personajes dibujados en SVG, episodios 1-4)
 
 | Técnica | Cómo | Prop |
 |---|---|---|

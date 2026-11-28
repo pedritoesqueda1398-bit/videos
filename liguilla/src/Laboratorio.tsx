@@ -105,3 +105,21 @@ export const PruebaMunecos: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+import { Rig, IdRig, POSES_RIG, NombrePoseRig } from "./estilo/Rig";
+export const HojaRig: React.FC = () => {
+  const ids: IdRig[] = ["conejo", "chiva", "aguila", "diez"];
+  const poses: NombrePoseRig[] = ["reposo", "punoArriba", "brazosArriba", "jarras", "encoge"];
+  return (
+    <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 40%, #2b55c0, #0a1438)", fontFamily: F }}>
+      {ids.map((id, fila) =>
+        poses.map((p, i) => (
+          <div key={`${id}${p}`} style={{ position: "absolute", left: 30 + i * 380, top: 20 + fila * 520, width: 360, height: 500, display: "flex", justifyContent: "center" }}>
+            <Rig id={id} alto={460} pose={{ ...POSES_RIG[p], boca: i % 2 ? 1 : 0, parpadeo: i === 4 }} />
+            <div style={{ position: "absolute", bottom: 0, left: 0, fontSize: 24, fontWeight: 900, color: "#ffd21f" }}>{p}</div>
+          </div>
+        )),
+      )}
+    </AbsoluteFill>
+  );
+};
