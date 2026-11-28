@@ -7,3 +7,4 @@ dist
 out
 arte_x4
 modelos
+__pycache__/
