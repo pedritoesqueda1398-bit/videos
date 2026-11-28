@@ -1,4 +1,5 @@
 import { Composition, Still } from "remotion";
+import { TrailerElDiez, DUR_TRAILER } from "./trailer/Trailer";
 import { AntesDespues, TablaBocas, HojaPoses, PruebaEstiloDiez, PruebaMunecos } from "./Laboratorio";
 import { Liguilla } from "./Liguilla";
 import { DURACION, FPS } from "./datos/linea";
@@ -45,6 +46,7 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
       />
       <Still id="AntesDespues" component={AntesDespues} width={1920} height={1060} />
+      <Composition id="TrailerElDiez" component={TrailerElDiez} durationInFrames={DUR_TRAILER} fps={30} width={1080} height={1920} />
       <Still id="PruebaMunecos" component={PruebaMunecos} width={1920} height={2160} />
       <Still id="PruebaEstiloDiez" component={PruebaEstiloDiez} width={1920} height={1080} />
       <Still id="HojaPoses" component={HojaPoses} width={1920} height={1080} />
